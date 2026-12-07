@@ -1,5 +1,14 @@
 import { describe, it, expect } from 'vitest'
-import { buildPinterestRss, scheduleReleases, FEED_START_MS, PINS_PER_DAY, type PinterestProduct } from './pinterestFeed'
+import {
+  buildPinterestRss,
+  scheduleReleases,
+  scheduleExtraReleases,
+  FEED_START_MS,
+  PINS_PER_DAY,
+  EXTRA_FEED_START_MS,
+  EXTRA_PINS_PER_DAY,
+  type PinterestProduct,
+} from './pinterestFeed'
 
 const DAY_MS = 24 * 60 * 60_000
 const SITE = 'https://natsdoll.com'
@@ -100,5 +109,47 @@ describe('buildPinterestRss', () => {
     const xml = buildPinterestRss('christmas-gifts', backlog(3), SITE, FEED_START_MS - 1) ?? ''
 
     expect(xml).not.toContain('<item>')
+  })
+
+  it('publishes extra product images from EXTRA_FEED_START_MS with unique non-permalink guids', () => {
+    const items = [
+      product({
+        id: 'p1',
+        slug: 'santa-doll',
+        image: 'https://example.com/1.webp',
+        images: ['https://example.com/1.webp', 'https://example.com/2.webp', 'https://example.com/3.webp'],
+      }),
+    ]
+
+    const beforeExtra = buildPinterestRss('christmas-gifts', items, SITE, EXTRA_FEED_START_MS - 1) ?? ''
+    expect(beforeExtra).toContain(`<guid isPermaLink="true">${SITE}/product/santa-doll</guid>`)
+    expect(beforeExtra).not.toContain('p1:img:1')
+
+    const afterExtra = buildPinterestRss('christmas-gifts', items, SITE, EXTRA_FEED_START_MS + DAY_MS) ?? ''
+    expect(afterExtra).toContain('<guid isPermaLink="false">p1:img:1</guid>')
+    expect(afterExtra).toContain('<enclosure url="https://example.com/2.webp" type="image/webp" length="0" />')
+    expect(afterExtra).toContain('<guid isPermaLink="false">p1:img:2</guid>')
+    expect(afterExtra).toContain('<enclosure url="https://example.com/3.webp" type="image/webp" length="0" />')
+  })
+})
+
+describe('scheduleExtraReleases', () => {
+  it('schedules all second photos before third photos at EXTRA_PINS_PER_DAY rate', () => {
+    const items = [
+      product({ id: 'p1', images: ['https://example.com/a1.webp', 'https://example.com/a2.webp', 'https://example.com/a3.webp'] }),
+      product({ id: 'p2', images: ['https://example.com/b1.webp', 'https://example.com/b2.webp'] }),
+    ]
+
+    const extra = scheduleExtraReleases(items)
+    const interval = DAY_MS / EXTRA_PINS_PER_DAY
+
+    expect(extra).toHaveLength(3)
+    expect(extra.slice(0, 2).map((e) => e.guid).sort()).toEqual(['p1:img:1', 'p2:img:1'])
+    expect(extra[2]?.guid).toBe('p1:img:2')
+    expect(extra.map((e) => e.releaseAt)).toEqual([
+      EXTRA_FEED_START_MS,
+      EXTRA_FEED_START_MS + interval,
+      EXTRA_FEED_START_MS + 2 * interval,
+    ])
   })
 })

@@ -70,6 +70,7 @@ export type PinterestProductItem = {
   name: string
   description: string
   image: string | null
+  images: string[]
   categorySlug: string
   createdAt: Date
 }

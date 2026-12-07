@@ -332,8 +332,26 @@ describe('productRepository.findAllForPinterest', () => {
       orderBy: { createdAt: 'asc' },
     })
     expect(result).toEqual([
-      { id: 'p1', slug: 'aurora-doll', name: 'Aurora Doll', description: 'Handmade doll', image: 'https://example.com/1.webp', categorySlug: 'art-dolls', createdAt },
-      { id: 'p2', slug: 'no-photo', name: 'No Photo', description: '', image: null, categorySlug: 'art-dolls', createdAt },
+      {
+        id: 'p1',
+        slug: 'aurora-doll',
+        name: 'Aurora Doll',
+        description: 'Handmade doll',
+        image: 'https://example.com/1.webp',
+        images: ['https://example.com/1.webp', 'https://example.com/2.webp'],
+        categorySlug: 'art-dolls',
+        createdAt,
+      },
+      {
+        id: 'p2',
+        slug: 'no-photo',
+        name: 'No Photo',
+        description: '',
+        image: null,
+        images: [],
+        categorySlug: 'art-dolls',
+        createdAt,
+      },
     ])
   })
 })

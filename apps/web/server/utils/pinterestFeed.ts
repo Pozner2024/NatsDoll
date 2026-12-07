@@ -7,11 +7,18 @@ export type PinterestProduct = {
   name: string
   description: string
   image: string | null
+  images?: string[]
   categorySlug: string
   createdAt: string
 }
 
 type ScheduledProduct = { product: PinterestProduct; releaseAt: number }
+type ScheduledPin = {
+  product: PinterestProduct
+  releaseAt: number
+  image: string
+  guid: string | null
+}
 
 export const PINTEREST_FEEDS: Record<string, { title: string; categories: string[] }> = {
   'christmas-gifts': { title: 'Christmas Gifts', categories: ['christmas-gifts'] },
@@ -27,6 +34,8 @@ export const PINTEREST_FEEDS: Record<string, { title: string; categories: string
 
 export const PINS_PER_DAY = 8
 export const FEED_START_MS = Date.parse('2026-10-28T00:00:00Z')
+export const EXTRA_PINS_PER_DAY = 4
+export const EXTRA_FEED_START_MS = Date.parse('2026-12-07T00:00:00Z')
 
 const DAY_MS = 24 * 60 * 60_000
 const FEED_MAX_ITEMS = 200
@@ -41,7 +50,7 @@ function feedKeyOf(categorySlug: string): string {
   return Object.keys(PINTEREST_FEEDS).find((key) => PINTEREST_FEEDS[key]?.categories.includes(categorySlug)) ?? categorySlug
 }
 
-function interleaveByFeed(products: PinterestProduct[]): PinterestProduct[] {
+function interleaveByFeed(products: PinterestProduct[], salt = ''): PinterestProduct[] {
   const groups = new Map<string, PinterestProduct[]>()
   for (const product of products) {
     const key = feedKeyOf(product.categorySlug)
@@ -50,7 +59,7 @@ function interleaveByFeed(products: PinterestProduct[]): PinterestProduct[] {
 
   const queues = [...groups.keys()]
     .sort()
-    .map((key) => (groups.get(key) ?? []).sort((a, b) => shuffleKey(a.id).localeCompare(shuffleKey(b.id))))
+    .map((key) => (groups.get(key) ?? []).sort((a, b) => shuffleKey(`${a.id}${salt}`).localeCompare(shuffleKey(`${b.id}${salt}`))))
   const longest = Math.max(0, ...queues.map((q) => q.length))
 
   return Array.from({ length: longest }, (_, round) => queues.flatMap((q) => q[round] ?? []))
@@ -73,18 +82,55 @@ export function scheduleReleases(
   }))
 }
 
+export function scheduleExtraReleases(
+  products: PinterestProduct[],
+  startMs = EXTRA_FEED_START_MS,
+  perDay = EXTRA_PINS_PER_DAY,
+): ScheduledPin[] {
+  const maxImages = Math.max(0, ...products.map((p) => p.images?.length ?? 0))
+  const ordered: Array<{ product: PinterestProduct; image: string; imageIndex: number }> = []
+
+  for (let imageIndex = 1; imageIndex < maxImages; imageIndex++) {
+    const layer = products.filter((p) => Boolean(p.images?.[imageIndex]))
+    const backlog = interleaveByFeed(
+      layer.filter((p) => Date.parse(p.createdAt) < startMs),
+      `:${imageIndex}`,
+    )
+    const fresh = layer
+      .filter((p) => Date.parse(p.createdAt) >= startMs)
+      .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt))
+
+    for (const product of [...backlog, ...fresh]) {
+      const image = product.images?.[imageIndex]
+      if (image) {
+        ordered.push({ product, image, imageIndex })
+      }
+    }
+  }
+
+  return ordered.map(({ product, image, imageIndex }, i) => ({
+    product,
+    image,
+    guid: `${product.id}:img:${imageIndex}`,
+    releaseAt: Math.max(startMs + Math.floor((i * DAY_MS) / perDay), Date.parse(product.createdAt)),
+  }))
+}
+
 function imageType(url: string): string {
   if (url.endsWith('.png')) return 'image/png'
   if (url.endsWith('.webp')) return 'image/webp'
   return 'image/jpeg'
 }
 
-function itemTag(siteUrl: string, { product, releaseAt }: ScheduledProduct, image: string): string {
+function itemTag(siteUrl: string, { product, releaseAt, image, guid }: ScheduledPin): string {
   const link = `${siteUrl}/product/${product.slug}`
+  const guidTag = guid
+    ? `<guid isPermaLink="false">${escapeXml(guid)}</guid>`
+    : `<guid isPermaLink="true">${escapeXml(link)}</guid>`
   return `    <item>
       <title>${escapeXml(truncate(product.name, TITLE_MAX_LENGTH))}</title>
       <link>${escapeXml(link)}</link>
-      <guid isPermaLink="true">${escapeXml(link)}</guid>
+      ${guidTag}
       <description>${escapeXml(truncate(product.description, DESCRIPTION_MAX_LENGTH))}</description>
       <pubDate>${new Date(releaseAt).toUTCString()}</pubDate>
       <enclosure url="${escapeXml(image)}" type="${imageType(image)}" length="0" />
@@ -101,11 +147,22 @@ export function buildPinterestRss(
   const feed = PINTEREST_FEEDS[feedKey]
   if (!feed) return null
 
-  const items = scheduleReleases(products)
-    .filter(({ product, releaseAt }) => releaseAt <= nowMs && product.image && feed.categories.includes(product.categorySlug))
+  const primaryPins: ScheduledPin[] = scheduleReleases(products)
+    .filter(({ product }) => Boolean(product.image))
+    .map(({ product, releaseAt }) => ({
+      product,
+      releaseAt,
+      image: product.image as string,
+      guid: null,
+    }))
+
+  const extraPins = scheduleExtraReleases(products)
+
+  const items = [...primaryPins, ...extraPins]
+    .filter(({ product, releaseAt }) => releaseAt <= nowMs && feed.categories.includes(product.categorySlug))
     .sort((a, b) => b.releaseAt - a.releaseAt)
     .slice(0, FEED_MAX_ITEMS)
-    .map((scheduled) => itemTag(siteUrl, scheduled, scheduled.product.image as string))
+    .map((pin) => itemTag(siteUrl, pin))
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/">

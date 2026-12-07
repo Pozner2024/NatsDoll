@@ -122,6 +122,7 @@ export function makeProductRepository(prisma: PrismaClient): ProductRepository {
         name: r.name,
         description: r.description,
         image: r.images[0] ?? null,
+        images: r.images,
         categorySlug: r.category.slug,
         createdAt: r.createdAt,
       }))
