@@ -69,6 +69,23 @@ describe('paypalClient.captureOrder', () => {
     const res = await client.captureOrder({ creds, paypalOrderId: 'PAYPAL-1' })
     expect(res.status).toBe('COMPLETED')
   })
+
+  it('URL-encodes paypalOrderId in capture and getOrderStatus paths', async () => {
+    const fetchCapture = mockFetchSequence([
+      { ok: true, body: { access_token: 'tok' } },
+      { ok: true, body: { status: 'COMPLETED', purchase_units: [] } },
+    ])
+    const client = makePaypalClient()
+    await client.captureOrder({ creds, paypalOrderId: '../evil/id' })
+    expect(String(fetchCapture.mock.calls[1][0])).toContain('/v2/checkout/orders/..%2Fevil%2Fid/capture')
+
+    const fetchStatus = mockFetchSequence([
+      { ok: true, body: { access_token: 'tok' } },
+      { ok: true, body: { status: 'COMPLETED', purchase_units: [] } },
+    ])
+    await client.getOrderStatus({ creds, paypalOrderId: '../evil/id' })
+    expect(String(fetchStatus.mock.calls[1][0])).toContain('/v2/checkout/orders/..%2Fevil%2Fid')
+  })
 })
 
 describe('paypalClient.verifyWebhookSignature', () => {

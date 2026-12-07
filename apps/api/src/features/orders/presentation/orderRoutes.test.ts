@@ -111,4 +111,39 @@ describe('POST /orders/guest', () => {
     expect(res.headers.get('set-cookie')).toContain(COOKIE_NAME)
     expect(guest).toHaveBeenCalled()
   })
+
+  it('отклоняет quantity > 99 с 400', async () => {
+    const guest = vi.fn()
+    const app = new Hono()
+    app.route('/', makeOrderRouter(vi.fn() as never, vi.fn() as never, vi.fn() as never, guest as never, vi.fn() as never))
+    const res = await app.request('/orders/guest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-real-ip': '203.0.113.21' },
+      body: JSON.stringify({
+        email: 'a@b.com',
+        shippingAddress: { fullName: 'A', line1: '1', city: 'NY', country: 'US', postalCode: '10001' },
+        items: [{ productId: 'p1', quantity: 100 }],
+      }),
+    })
+    expect(res.status).toBe(400)
+    expect(guest).not.toHaveBeenCalled()
+  })
+
+  it('отклоняет массив items длиной > 50 с 400', async () => {
+    const guest = vi.fn()
+    const app = new Hono()
+    app.route('/', makeOrderRouter(vi.fn() as never, vi.fn() as never, vi.fn() as never, guest as never, vi.fn() as never))
+    const items = Array.from({ length: 51 }, (_, i) => ({ productId: `p${i}`, quantity: 1 }))
+    const res = await app.request('/orders/guest', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-real-ip': '203.0.113.22' },
+      body: JSON.stringify({
+        email: 'a@b.com',
+        shippingAddress: { fullName: 'A', line1: '1', city: 'NY', country: 'US', postalCode: '10001' },
+        items,
+      }),
+    })
+    expect(res.status).toBe(400)
+    expect(guest).not.toHaveBeenCalled()
+  })
 })

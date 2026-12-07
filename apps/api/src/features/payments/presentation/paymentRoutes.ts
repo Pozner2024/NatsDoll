@@ -10,8 +10,14 @@ import type { HandlePaypalWebhook } from '../application/handlePaypalWebhook'
 import type { CreateWooPayment } from '../application/createWooPayment'
 import type { HandleWooWebhook } from '../application/handleWooWebhook'
 
+const MAX_PAYPAL_ORDER_ID_LENGTH = 64
+const PAYPAL_ORDER_ID_PATTERN = /^[A-Za-z0-9-]+$/
+
 const orderIdSchema = z.object({ orderId: z.string().min(1) })
-const claimSchema = z.object({ orderId: z.string().min(1), paypalOrderId: z.string().min(1) })
+const claimSchema = z.object({
+  orderId: z.string().min(1),
+  paypalOrderId: z.string().min(1).max(MAX_PAYPAL_ORDER_ID_LENGTH).regex(PAYPAL_ORDER_ID_PATTERN),
+})
 
 const paymentLimiter = createRateLimiter({ max: 20, windowMs: 60_000 })
 // Публичный эндпоинт зовёт PayPal: лимит щедрый (под легитимную частоту доставок),

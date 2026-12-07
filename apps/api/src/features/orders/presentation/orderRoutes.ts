@@ -20,16 +20,21 @@ const createOrderBodySchema = z.object({
   shippingAddress: shippingAddressSchema,
 })
 
+const MAX_GUEST_ITEMS = 50
+const MAX_ITEM_QUANTITY = 99
+const GUEST_RATE_LIMIT_MAX = 5
+const GUEST_RATE_LIMIT_WINDOW_MS = 15 * 60_000
+
 const guestItemSchema = z.object({
   productId: z.string().min(1),
-  quantity: z.number().int().positive(),
+  quantity: z.number().int().positive().max(MAX_ITEM_QUANTITY),
   message: z.string().max(100).nullable().optional(),
 })
 
 const guestCheckoutSchema = z.object({
   email: z.string().email().max(200),
   shippingAddress: shippingAddressSchema,
-  items: z.array(guestItemSchema).min(1),
+  items: z.array(guestItemSchema).min(1).max(MAX_GUEST_ITEMS),
 })
 
 const isProduction = process.env.NODE_ENV === 'production'
@@ -42,7 +47,7 @@ const REFRESH_COOKIE_OPTIONS = {
   secure: isProduction,
 } as const
 
-const guestLimiter = createRateLimiter({ max: 10, windowMs: 60_000 })
+const guestLimiter = createRateLimiter({ max: GUEST_RATE_LIMIT_MAX, windowMs: GUEST_RATE_LIMIT_WINDOW_MS })
 
 export function makeOrderRouter(
   createOrder: CreateOrder,

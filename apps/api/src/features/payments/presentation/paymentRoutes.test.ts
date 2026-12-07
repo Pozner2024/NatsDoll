@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest'
 import { Hono } from 'hono'
 import { makePaymentRouter } from './paymentRoutes'
+import { signAccessToken } from '../../../shared/lib'
 
 function makeApp(
   config = vi.fn().mockResolvedValue({ enabled: false, clientId: null, mode: 'SANDBOX', serverFlow: false, external: false }),
@@ -101,5 +102,21 @@ describe('payment routes — публичность и auth-гейт', () => {
       last = (await app.request('/payments/paypal/webhook', { method: 'POST', headers, body })).status
     }
     expect(last).toBe(429)
+  })
+
+  it('POST /paypal/claim с невалидным paypalOrderId (path traversal) → 400, use-case не вызван', async () => {
+    const { app, claim } = makeApp()
+    const token = await signAccessToken({ sub: 'u1', role: 'CUSTOMER' })
+    const res = await app.request('/payments/paypal/claim', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+        'x-real-ip': '203.0.113.8',
+      },
+      body: JSON.stringify({ orderId: 'o1', paypalOrderId: '../other/endpoint' }),
+    })
+    expect(res.status).toBe(400)
+    expect(claim).not.toHaveBeenCalled()
   })
 })

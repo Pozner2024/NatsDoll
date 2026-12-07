@@ -78,6 +78,19 @@ describe('guestCheckout', () => {
     expect(d.orderRepo.createOrderFromItems).not.toHaveBeenCalled()
   })
 
+  it('rejects when duplicate productId entries exceed stock in total', async () => {
+    const d = deps()
+    await expect(make(d)({
+      email: 'a@b.com',
+      shippingAddress: address,
+      items: [
+        { productId: 'p1', quantity: 3, message: 'A' },
+        { productId: 'p1', quantity: 3, message: 'B' },
+      ],
+    })).rejects.toThrow()
+    expect(d.orderRepo.createOrderFromItems).not.toHaveBeenCalled()
+  })
+
   it('ignores unknown products in the request', async () => {
     const d = deps()
     await expect(make(d)({ email: 'a@b.com', shippingAddress: address, items: [{ productId: 'ghost', quantity: 1, message: null }] })).rejects.toThrow()

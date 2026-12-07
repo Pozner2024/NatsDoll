@@ -26,12 +26,18 @@ export function makeGuestCheckout(
     const products = await getProductsForCheckout(input.items.map((i) => i.productId))
     const byId = new Map(products.map((p) => [p.id, p]))
 
+    const requestedByProduct = new Map<string, number>()
+    for (const item of input.items) {
+      requestedByProduct.set(item.productId, (requestedByProduct.get(item.productId) ?? 0) + item.quantity)
+    }
+
     const orderItems: GuestOrderItem[] = input.items.map((item) => {
       const product = byId.get(item.productId)
       if (!product || !product.isPublished || product.deletedAt !== null) {
         throw new AppError(409, 'One of the items is no longer available')
       }
-      if (product.stock < item.quantity) {
+      const totalRequested = requestedByProduct.get(item.productId) ?? item.quantity
+      if (product.stock < totalRequested) {
         throw new AppError(409, `Not enough stock for "${product.name}"`)
       }
       return {

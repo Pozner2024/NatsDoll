@@ -84,7 +84,8 @@ export function makePaypalClient(): PaypalClient {
 
     async captureOrder({ creds, paypalOrderId }): Promise<CapturedPayment> {
       const token = await getAccessToken(creds)
-      const res = await fetch(`${baseUrl(creds.mode)}/v2/checkout/orders/${paypalOrderId}/capture`, {
+      const encodedOrderId = encodeURIComponent(paypalOrderId)
+      const res = await fetch(`${baseUrl(creds.mode)}/v2/checkout/orders/${encodedOrderId}/capture`, {
         method: 'POST',
         headers: {
           Authorization: `Bearer ${token}`,
@@ -104,7 +105,8 @@ export function makePaypalClient(): PaypalClient {
 
     async getOrderStatus({ creds, paypalOrderId }): Promise<CapturedPayment> {
       const token = await getAccessToken(creds)
-      const res = await fetch(`${baseUrl(creds.mode)}/v2/checkout/orders/${paypalOrderId}`, {
+      const encodedOrderId = encodeURIComponent(paypalOrderId)
+      const res = await fetch(`${baseUrl(creds.mode)}/v2/checkout/orders/${encodedOrderId}`, {
         headers: { Authorization: `Bearer ${token}` },
       })
       if (!res.ok) {
