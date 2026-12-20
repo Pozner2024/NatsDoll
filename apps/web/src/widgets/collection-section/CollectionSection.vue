@@ -13,13 +13,17 @@
         :key="item.id"
         type="button"
         :class="`collection-section__cell collection-section__cell--${item.position}`"
-        :aria-label="`Enlarge ${collection.name} image ${item.position}`"
+        :aria-label="`Enlarge: ${galleryCaption(item.imageUrl, collection.name, item.position)}`"
         @click="openLightbox(item.imageUrl, item.position)"
       >
         <img
           :src="item.imageUrl"
-          :alt="`${collection.name} — image ${item.position}`"
+          :srcset="previewSources(item.imageUrl)"
+          sizes="(min-width: 768px) 25vw, 67vw"
+          :alt="galleryCaption(item.imageUrl, collection.name, item.position)"
           class="collection-section__img"
+          :loading="collection.id === 'collection-1' && item.position === 1 ? 'eager' : 'lazy'"
+          decoding="async"
         >
         <div class="collection-section__zoom-hint">
           <svg
@@ -67,11 +71,29 @@
         </div>
       </button>
     </div>
+    <RouterLink
+      v-if="collection.featured"
+      class="collection-section__shop"
+      :to="`/product/${collection.featured.slug}`"
+      data-umami-event="gallery-product"
+    >
+      {{ collection.featured.label }} →
+    </RouterLink>
+    <RouterLink
+      v-if="shopLink"
+      class="collection-section__shop"
+      :to="shopLink.path"
+      data-umami-event="gallery-shop"
+    >
+      {{ shopLink.label }} →
+    </RouterLink>
   </section>
 
-  <Teleport to="body">
+  <Teleport
+    v-if="selected"
+    to="body"
+  >
     <div
-      v-if="selected"
       ref="lightboxRef"
       class="collection-lightbox"
       role="dialog"
@@ -138,10 +160,17 @@
       </button>
       <img
         :src="selected.url"
-        :alt="`${collection.name} — image ${selected.position}`"
+        :alt="galleryCaption(selected.url, collection.name, selected.position)"
         class="collection-lightbox__img"
         @click.stop
       >
+      <button
+        type="button"
+        class="collection-lightbox__request"
+        @click.stop="requestSimilar"
+      >
+        {{ isDoll ? 'Request a similar doll' : 'Request a similar piece' }}
+      </button>
       <button
         v-if="hasNext"
         type="button"
@@ -171,12 +200,27 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, nextTick, onBeforeUnmount } from 'vue'
+import { RouterLink } from 'vue-router'
+import { useContactModal } from '@/features/contact-modal'
 import { lockScroll, unlockScroll } from '@/shared'
+import { galleryCaption, previewSources } from './galleryCaptions'
 import type { Collection } from './collectionsApi'
 
 const props = defineProps<{
   collection: Collection
 }>()
+
+const contact = useContactModal()
+const links: Record<string, { path: string; label: string }> = {
+  Mermaids: { path: '/shop/art-dolls', label: 'Shop handmade art dolls' },
+  Sushi: { path: '/shop/dollhouse-miniature', label: 'Shop miniature food' },
+  'Art Dolls': { path: '/shop/art-dolls', label: 'See available dolls' },
+  Berries: { path: '/shop/mini-bottle-gifts', label: 'Shop gifts in mini bottles' },
+  Food: { path: '/shop/dollhouse-miniature', label: 'Shop dollhouse miniatures' },
+  Halloween: { path: '/shop/halloween-gifts', label: 'Shop Halloween gifts' },
+}
+const shopLink = computed(() => links[props.collection.name])
+const isDoll = computed(() => ['Art Dolls', 'Mermaids'].includes(props.collection.name))
 
 const selected = ref<{ url: string, position: number } | null>(null)
 const lightboxRef = ref<HTMLElement | null>(null)
@@ -197,6 +241,18 @@ function openLightbox(url: string, position: number) {
 
 function closeLightbox() {
   selected.value = null
+}
+
+async function requestSimilar() {
+  const photo = selected.value
+  if (!photo) return
+  closeLightbox()
+  await nextTick()
+  contact.requestCustomPiece({
+    collection: props.collection.name,
+    position: photo.position,
+    imageUrl: photo.url,
+  })
 }
 
 function refocusIfLost() {
@@ -286,6 +342,14 @@ onBeforeUnmount(() => {
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
+  }
+
+  &__shop {
+    display: inline-block;
+    margin: 1rem 20px 2rem;
+    color: var(--color-text);
+    text-underline-offset: 0.3em;
+    font-size: var(--fs-sm);
   }
 
   &__tag {
@@ -414,7 +478,23 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: 64px 1rem 88px;
+
+  &__request {
+    position: absolute;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    padding: 0.8rem 1.4rem;
+    background: var(--color-white);
+    color: var(--color-text);
+    font: 700 var(--fs-sm) var(--font-display);
+    border: 0;
+    border-radius: 2px;
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
 
   &__close {
     position: absolute;

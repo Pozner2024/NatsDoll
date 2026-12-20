@@ -1,5 +1,6 @@
 import type { PrismaClient, Prisma } from '@prisma/client'
 import type { ProductListParams, ProductListItem, CategoryListItem, ProductRepository, ProductSortOrder, ProductDetail, SitemapProductItem, PinterestProductItem, MerchantProductItem, ActiveSaleFilter } from '../types'
+import { giftGuides, guideForSlug } from '../giftGuides'
 
 function saleWhere(activeSale: ActiveSaleFilter): Prisma.ProductWhereInput | null {
   if (activeSale.scope === 'ALL') return null
@@ -29,11 +30,14 @@ export function makeProductRepository(prisma: PrismaClient): ProductRepository {
     async findMany(params: ProductListParams, activeSale: ActiveSaleFilter | null = null) {
       if (params.onSale && !activeSale) return { items: [], total: 0 }
 
+      const guide = params.category && guideForSlug(params.category)
       const where: Prisma.ProductWhereInput = {
         isPublished: true,
         deletedAt: null,
         stock: { gt: 0 },
-        ...(params.category ? { category: { slug: params.category } } : {}),
+        ...(guide
+          ? { OR: guide.terms.map((term) => ({ name: { contains: term, mode: 'insensitive' as const } })) }
+          : params.category ? { category: { slug: params.category } } : {}),
         ...(params.onSale && activeSale ? (saleWhere(activeSale) ?? {}) : {}),
       }
 
@@ -62,10 +66,19 @@ export function makeProductRepository(prisma: PrismaClient): ProductRepository {
       return { items, total }
     },
     async listCategories(): Promise<CategoryListItem[]> {
-      return prisma.category.findMany({
+      const categories = await prisma.category.findMany({
         orderBy: { position: 'asc' },
         select: { id: true, slug: true, name: true, description: true },
       })
+      const products = await prisma.product.findMany({
+        where: { isPublished: true, deletedAt: null, stock: { gt: 0 } },
+        select: { name: true },
+      })
+      const names = products.map(({ name }) => name.toLowerCase())
+      const guides = giftGuides
+        .filter(({ terms }) => names.some((name) => terms.some((term) => name.includes(term))))
+        .map(({ slug, name, description }) => ({ id: 'guide-' + slug, slug, name, description }))
+      return [...categories, ...guides]
     },
     async findBySlug(slug: string): Promise<ProductDetail | null> {
       const row = await prisma.product.findFirst({
@@ -75,6 +88,8 @@ export function makeProductRepository(prisma: PrismaClient): ProductRepository {
           slug: true,
           name: true,
           description: true,
+          seoTitle: true,
+          seoDescription: true,
           price: true,
           images: true,
           stock: true,
@@ -93,6 +108,8 @@ export function makeProductRepository(prisma: PrismaClient): ProductRepository {
         slug: row.slug,
         name: row.name,
         description: row.description,
+        seoTitle: row.seoTitle,
+        seoDescription: row.seoDescription,
         price: row.price.toNumber(),
         images: row.images,
         stock: row.stock,
@@ -105,7 +122,7 @@ export function makeProductRepository(prisma: PrismaClient): ProductRepository {
     async findAllForSitemap(): Promise<SitemapProductItem[]> {
       return prisma.product.findMany({
         where: { isPublished: true, deletedAt: null },
-        select: { slug: true, updatedAt: true },
+        select: { slug: true, updatedAt: true, images: true },
         orderBy: { updatedAt: 'desc' },
       })
     },

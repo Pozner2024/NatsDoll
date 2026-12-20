@@ -1,3 +1,4 @@
+import { guideForSlug } from '../../products/giftGuides'
 import { Hono } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod/v3'
@@ -30,12 +31,18 @@ const imageUrlSchema = z
   .url()
   .refine((u) => u.startsWith('https://'), 'Image must be an https URL')
 
-const slugSchema = z.string().min(1).max(120).regex(/^[a-z0-9-]+$/, 'Slug must contain only lowercase letters, digits and hyphens')
+const slugSchema = z.string().min(1).regex(/^[a-z0-9-]+$/, 'Slug must contain only lowercase letters, digits and hyphens')
+
+const seoText = (limit: number) => z.string().trim().max(limit)
+  .transform((value) => value || null).nullish()
 
 const productBodySchema = z.object({
   name: z.string().min(1).max(200),
-  slug: slugSchema,
+  // Imported listings have slugs up to 140 characters. Keep their URLs on edit.
+  slug: slugSchema.max(200),
   description: z.string().max(20000),
+  seoTitle: seoText(200),
+  seoDescription: seoText(500),
   price: z.number().positive(),
   stock: z.number().int().min(0),
   categoryId: z.string().min(1),
@@ -46,7 +53,7 @@ const productBodySchema = z.object({
 
 const categoryBodySchema = z.object({
   name: z.string().min(1).max(200),
-  slug: slugSchema,
+  slug: slugSchema.max(120).refine((slug) => !guideForSlug(slug) && slug !== 'on-sale', 'Reserved shop URL'),
 })
 
 const CATEGORY_DESCRIPTION_MAX_LENGTH = 5000

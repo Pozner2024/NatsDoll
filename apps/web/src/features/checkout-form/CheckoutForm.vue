@@ -17,6 +17,7 @@
       <input
         id="cf-name"
         v-model="form.fullName"
+        required
         class="checkout-form__input"
         :class="{ 'checkout-form__input--error': errors.fullName }"
         type="text"
@@ -39,6 +40,7 @@
       <input
         id="cf-line1"
         v-model="form.line1"
+        required
         class="checkout-form__input"
         :class="{ 'checkout-form__input--error': errors.line1 }"
         type="text"
@@ -76,6 +78,7 @@
         <input
           id="cf-city"
           v-model="form.city"
+          required
           class="checkout-form__input"
           :class="{ 'checkout-form__input--error': errors.city }"
           type="text"
@@ -98,6 +101,7 @@
         <input
           id="cf-postal"
           v-model="form.postalCode"
+          required
           class="checkout-form__input"
           :class="{ 'checkout-form__input--error': errors.postalCode }"
           type="text"
@@ -121,6 +125,7 @@
       <input
         id="cf-country"
         v-model="form.country"
+        required
         class="checkout-form__input"
         :class="{ 'checkout-form__input--error': errors.country }"
         type="text"

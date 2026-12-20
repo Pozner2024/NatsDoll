@@ -88,6 +88,15 @@ describe('ShopCatalog', () => {
     expect(wrapper.find('.shop-catalog__crumb').text()).toContain('Animals')
   })
 
+  it('uses the specific H1 and a section heading above product cards', async () => {
+    mockFetchCategories.mockResolvedValue([{ id: 'c1', slug: 'cake-toppers', name: 'Cake Toppers', description: '' }])
+    mockFetchProducts.mockResolvedValue(sample)
+    const wrapper = await mountShop('/shop/cake-toppers')
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    expect(wrapper.get('h1').text()).toBe('Custom Wedding Cake Toppers')
+    expect(wrapper.findAll('h1,h2,h3').map((el) => el.element.tagName)).toEqual(['H1', 'H2', 'H3'])
+  })
+
   it('renders products grid when products exist', async () => {
     mockFetchProducts.mockResolvedValue(sample)
     const wrapper = await mountShop('/shop')

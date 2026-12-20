@@ -286,25 +286,18 @@ async function handleLogout() {
 
   &__submenu {
     position: absolute;
-    top: calc(100% + 0.5rem);
+    top: 100%;
     left: 50%;
     transform: translateX(-50%);
     background: var(--color-white);
     border: 1px solid var(--color-border);
     padding: 0.5rem 0;
     min-width: 200px;
+    max-height: calc(100dvh - var(--header-height) - 1rem);
+    overflow-y: auto;
     z-index: var(--z-dropdown);
     display: flex;
     flex-direction: column;
-
-    &::before {
-      content: '';
-      position: absolute;
-      top: -0.5rem;
-      left: 0;
-      right: 0;
-      height: 0.5rem;
-    }
   }
 
   &__sublink {

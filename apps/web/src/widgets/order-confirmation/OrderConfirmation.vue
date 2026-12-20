@@ -171,9 +171,9 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, computed, ref } from 'vue'
+import { onMounted, onUnmounted, computed, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
-import { AppButton, formatPrice } from '@/shared'
+import { trackShopEvent, AppButton, formatPrice } from '@/shared'
 import { useOrderStore } from '@/entities/order'
 import { PaypalPayment, fetchPaymentConfig, type PaymentConfig } from '@/features/paypal-payment'
 import { WooPayButton } from '@/features/woo-payment'
@@ -230,6 +230,19 @@ function startPolling(): void {
     }
   }, POLL_INTERVAL_MS)
 }
+
+// Only count a server-confirmed payment for this order, never a return URL alone.
+watch(order, (value) => {
+  if (value?.id !== props.orderId || value.status !== 'PAID') return
+  const key = `purchase-tracked:${value.id}`
+  try {
+    if (sessionStorage.getItem(key)) return
+    sessionStorage.setItem(key, '1')
+  } catch {
+    // Storage can be disabled.
+  }
+  trackShopEvent('purchase')
+})
 
 onUnmounted(stopPolling)
 

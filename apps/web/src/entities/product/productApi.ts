@@ -26,6 +26,8 @@ const ProductDetailSchema = z.object({
   slug: z.string(),
   name: z.string(),
   description: z.string(),
+  seoTitle: z.string().nullish(),
+  seoDescription: z.string().nullish(),
   price: z.number(),
   salePrice: z.number().optional(),
   salePercent: z.number().optional(),

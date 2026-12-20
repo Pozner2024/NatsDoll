@@ -10,7 +10,7 @@
         id="contact-modal-title"
         class="contact-modal__title"
       >
-        Get in touch
+        {{ galleryRequest ? 'Custom request' : 'Get in touch' }}
       </h2>
 
       <div
@@ -27,6 +27,21 @@
         novalidate
         @submit.prevent="handleSubmit"
       >
+        <div
+          v-if="galleryRequest?.collection"
+          class="contact-modal__reference"
+        >
+          <img
+            :src="galleryRequest.imageUrl"
+            alt=""
+            width="64"
+            height="64"
+          >
+          <span>
+            <strong>{{ galleryRequest.collection }} · Photo {{ galleryRequest.position }}</strong>
+            I’ll receive a link to this photo with your message.
+          </span>
+        </div>
         <div class="contact-modal__field">
           <label
             class="contact-modal__label"
@@ -38,6 +53,8 @@
             class="contact-modal__input"
             :class="{ 'contact-modal__input--error': errors.name }"
             type="text"
+            required
+            maxlength="100"
             autocomplete="name"
             :aria-invalid="!!errors.name || undefined"
             :aria-describedby="errors.name ? 'contact-name-error' : undefined"
@@ -60,6 +77,8 @@
             class="contact-modal__input"
             :class="{ 'contact-modal__input--error': errors.email }"
             type="email"
+            required
+            maxlength="254"
             autocomplete="email"
             :aria-invalid="!!errors.email || undefined"
             :aria-describedby="errors.email ? 'contact-email-error' : undefined"
@@ -82,6 +101,9 @@
             class="contact-modal__textarea"
             :class="{ 'contact-modal__input--error': errors.message }"
             rows="4"
+            required
+            :maxlength="galleryRequest ? 4000 : 5000"
+            :placeholder="galleryRequest ? 'Tell me about the colors, details or date you have in mind.' : undefined"
             :aria-invalid="!!errors.message || undefined"
             :aria-describedby="errors.message ? 'contact-message-error' : undefined"
           />
@@ -119,7 +141,7 @@ import { useContactModal } from './useContactModal'
 import { BaseModal, validateEmail } from '@/shared'
 
 const contactModal = useContactModal()
-const { isOpen, submitStatus, errorMessage } = storeToRefs(contactModal)
+const { isOpen, submitStatus, errorMessage, galleryRequest } = storeToRefs(contactModal)
 const { close, submit } = contactModal
 
 const form = reactive({ name: '', email: '', message: '' })
@@ -156,13 +178,16 @@ async function handleSubmit() {
 @use '@/shared/lib/animated-border' as *;
 
 .contact-modal {
-  padding: 2rem 1.5rem;
+  padding: clamp(1.25rem, 3.5dvh, 2rem) 1.5rem;
   width: min(90vw, 480px);
+  max-height: 90dvh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: clamp(0.75rem, 2dvh, 1.25rem);
 
   &__title {
+    line-height: 1.1;
     font-family: var(--font-brand);
     font-size: var(--fs-section-heading);
     font-weight: 700;
@@ -170,10 +195,29 @@ async function handleSubmit() {
     margin: 0;
   }
 
+  &__reference {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+
+    img {
+      flex-shrink: 0;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+
+    strong {
+      display: block;
+      color: var(--color-text);
+    }
+  }
+
   &__form {
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    gap: clamp(0.6rem, 1.8dvh, 1rem);
   }
 
   &__field {

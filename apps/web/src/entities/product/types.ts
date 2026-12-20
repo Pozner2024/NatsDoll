@@ -32,6 +32,8 @@ export type ProductDetail = {
   slug: string
   name: string
   description: string
+  seoTitle?: string | null
+  seoDescription?: string | null
   price: number
   salePrice?: number
   salePercent?: number

@@ -3,7 +3,7 @@ import { makeProductRepository } from './productRepository'
 
 function makePrismaMock() {
   return {
-    product: { findMany: vi.fn(), count: vi.fn(), findFirst: vi.fn() },
+    product: { findMany: vi.fn().mockResolvedValue([]), count: vi.fn(), findFirst: vi.fn() },
     category: { findMany: vi.fn() },
   } as unknown as Parameters<typeof makeProductRepository>[0]
 }
@@ -25,6 +25,21 @@ describe('productRepository.listCategories', () => {
       select: { id: true, slug: true, name: true, description: true },
     })
     expect(result).toEqual(fake)
+  })
+
+  it('exposes only matching gift guides, allowing overlapping themes', async () => {
+    const prisma = makePrismaMock()
+    vi.mocked(prisma.category.findMany).mockResolvedValue([])
+    vi.mocked(prisma.product.findMany).mockResolvedValueOnce([{ name: 'Teacher gift in a Bottle' }] as never)
+    const repo = makeProductRepository(prisma)
+    expect((await repo.listCategories()).map((c) => c.slug)).toEqual([
+      'mini-bottle-gifts', 'teacher-appreciation-gifts',
+    ])
+    await repo.findMany({ category: 'teacher-appreciation-gifts', sort: 'newest', page: 1, limit: 12 })
+    expect(prisma.product.count).toHaveBeenCalledWith({ where: {
+      deletedAt: null, isPublished: true, stock: { gt: 0 },
+      OR: [{ name: { contains: 'teacher', mode: 'insensitive' } }],
+    } })
   })
 
   it('returns empty array when no categories exist', async () => {
@@ -187,6 +202,8 @@ describe('productRepository.findBySlug', () => {
       slug: 'cat-figurine',
       name: 'Cat Figurine',
       description: 'A handmade cat',
+      seoTitle: 'Tiny Cat',
+      seoDescription: 'Handmade from clay.',
       price: { toNumber: () => 25 } as never,
       images: ['img1.jpg'],
       stock: 3,
@@ -199,6 +216,8 @@ describe('productRepository.findBySlug', () => {
 
     const calledWith = vi.mocked(prisma.product.findFirst).mock.calls[0]![0]!
     expect(calledWith.select).toMatchObject({
+      seoTitle: true,
+      seoDescription: true,
       messageOptions: true,
       category: { select: { name: true, slug: true } },
     })
@@ -207,6 +226,8 @@ describe('productRepository.findBySlug', () => {
       slug: 'cat-figurine',
       name: 'Cat Figurine',
       description: 'A handmade cat',
+      seoTitle: 'Tiny Cat',
+      seoDescription: 'Handmade from clay.',
       price: 25,
       images: ['img1.jpg'],
       stock: 3,
@@ -291,7 +312,7 @@ describe('productRepository.findAllForSitemap', () => {
 
     expect(prisma.product.findMany).toHaveBeenCalledWith({
       where: { isPublished: true, deletedAt: null },
-      select: { slug: true, updatedAt: true },
+      select: { slug: true, updatedAt: true, images: true },
       orderBy: { updatedAt: 'desc' },
     })
     expect(result).toEqual([{ slug: 'aurora-doll', updatedAt }])

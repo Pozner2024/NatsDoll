@@ -89,6 +89,37 @@
         <RichTextEditor v-model="form.description" />
       </label>
 
+      <fieldset class="product-form-page__seo">
+        <legend class="product-form-page__section-title">
+          Search appearance · Optional
+        </legend>
+        <label class="product-form-page__label">
+          SEO Title
+          <input
+            v-model="form.seoTitle"
+            class="product-form-page__input"
+            maxlength="200"
+            placeholder="Full title, including the brand if desired"
+          >
+        </label>
+        <label class="product-form-page__label">
+          SEO Description
+          <textarea
+            v-model="form.seoDescription"
+            class="product-form-page__textarea"
+            maxlength="500"
+            rows="3"
+            placeholder="What makes this piece special?"
+          />
+        </label>
+        <p>Leave either field blank to use the product name or description for that field.</p>
+        <div class="product-form-page__preview">
+          <small>Preview · {{ previewTitle.length }} title characters · {{ previewDescription.length }} description characters</small>
+          <strong>{{ previewTitle }}</strong>
+          <p>{{ previewDescription }}</p>
+        </div>
+      </fieldset>
+
       <div class="product-form-page__section-title">
         Message options
       </div>
@@ -171,7 +202,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute, RouterLink } from 'vue-router'
-import { authFetch, apiErrorMessage, RichTextEditor } from '@/shared'
+import { authFetch, apiErrorMessage, RichTextEditor, productSeoTitle, metaDescription } from '@/shared'
 import { useAdminCategories, AdminImageUploader, type AdminProductInput } from '@/widgets/admin-panel'
 
 const router = useRouter()
@@ -189,6 +220,8 @@ const form = ref<AdminProductInput>({
   name: '',
   slug: '',
   description: '',
+  seoTitle: '',
+  seoDescription: '',
   price: 0,
   stock: 0,
   categoryId: '',
@@ -196,6 +229,9 @@ const form = ref<AdminProductInput>({
   messageOptions: [],
   isPublished: false,
 })
+
+const previewTitle = computed(() => productSeoTitle(form.value.name, form.value.seoTitle))
+const previewDescription = computed(() => metaDescription(form.value.description, form.value.seoDescription))
 
 function autoSlug() {
   if (isEdit.value) return
@@ -233,6 +269,8 @@ async function loadProduct() {
     name: data.name,
     slug: data.slug,
     description: data.description,
+    seoTitle: data.seoTitle ?? '',
+    seoDescription: data.seoDescription ?? '',
     price: data.price,
     stock: data.stock,
     categoryId: data.categoryId,
@@ -368,6 +406,36 @@ onMounted(async () => {
 
   &__textarea {
     resize: vertical;
+  }
+
+  &__seo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+    padding: 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-size: 0.8rem;
+    color: var(--color-text-muted);
+
+    p {
+      margin: 0;
+    }
+  }
+
+  &__preview {
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+    overflow-wrap: anywhere;
+    line-height: 1.5;
+
+    strong {
+      display: block;
+      margin: 6px 0 2px;
+      color: var(--color-accent);
+      font-size: 1rem;
+    }
   }
 
   &__section-title {

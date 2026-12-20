@@ -168,6 +168,43 @@ describe('POST /admin/products', () => {
   })
 })
 
+describe('product SEO fields', () => {
+  const product = {
+    name: 'Bear', slug: 'b'.repeat(140), description: 'Original', price: 18.5, stock: 3,
+    categoryId: 'c1', images: [], messageOptions: [], isPublished: false,
+  }
+  const headers = { 'Content-Type': 'application/json' }
+
+  it('accepts custom metadata and preserves long imported slugs', async () => {
+    const updateProduct = vi.fn()
+    const res = await makeApp({ updateProduct }).request('/admin/products/p1', {
+      method: 'PUT', headers,
+      body: JSON.stringify({ ...product, seoTitle: '  Tiny Bear  ', seoDescription: 'Made by hand' }),
+    })
+    expect(res.ok).toBe(true)
+    expect(updateProduct).toHaveBeenCalledWith('p1', {
+      ...product, seoTitle: 'Tiny Bear', seoDescription: 'Made by hand',
+    })
+  })
+
+  it('clears blank fields and leaves omitted fields unchanged', async () => {
+    const updateProduct = vi.fn()
+    await makeApp({ updateProduct }).request('/admin/products/p1', {
+      method: 'PUT', headers, body: JSON.stringify({ ...product, seoTitle: '   ' }),
+    })
+    expect(updateProduct.mock.calls[0][1]).toStrictEqual({ ...product, seoTitle: null })
+  })
+
+  it.each([{ seoTitle: 'x'.repeat(201) }, { seoDescription: 'x'.repeat(501) }])(
+    'rejects oversized metadata when creating a product', async (fields) => {
+      const res = await makeApp().request('/admin/products', {
+        method: 'POST', headers, body: JSON.stringify({ ...product, ...fields }),
+      })
+      expect(res.status).toBe(422)
+    },
+  )
+})
+
 describe('PATCH /admin/products/:id/toggle-publish', () => {
   it('returns toggled state', async () => {
     const toggle = vi.fn().mockResolvedValue({ isPublished: true })

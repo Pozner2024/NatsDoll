@@ -24,10 +24,10 @@
 
     <div class="hero-slider__overlay">
       <h1 class="hero-slider__text">
-        Find a unique gift here
+        Handmade Miniature Gifts &amp; Art Dolls
       </h1>
       <p class="hero-slider__text hero-slider__text--sub">
-        THE SHOP
+        Tiny keepsakes in glass bottles, custom figures and one-of-a-kind dolls
       </p>
       <div class="hero-slider__cta">
         <AppButton to="/shop">
@@ -175,14 +175,21 @@ const { currentIndex, next, prev, goTo, pointerPause, pointerResume, focusPause,
     z-index: var(--z-slider-overlay);
     font-family: var(--font-brand);
     font-weight: 700;
-    font-size: clamp(3.5rem, 7vw, 6rem);
+    max-width: 12em;
+    font-size: clamp(2.35rem, 6vw, 5.5rem);
+    text-wrap: balance;
     color: var(--color-white);
     text-align: right;
     line-height: 1.1;
 
     &--sub {
-      font-size: clamp(2rem, 4vw, 3.5rem);
+      font: 400 clamp(0.95rem, 1.5vw, 1.2rem)/1.5 var(--font-display);
+      max-width: 28rem;
       margin-top: -0.5rem;
+
+      @media (max-height: 480px) {
+        display: none;
+      }
     }
   }
 

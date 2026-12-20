@@ -1,8 +1,8 @@
 <template>
   <section class="more-from-shop">
-    <p class="more-from-shop__label">
+    <h2 class="more-from-shop__label">
       More from this shop
-    </p>
+    </h2>
     <div class="more-from-shop__scroll">
       <ProductCard
         v-for="product in products"

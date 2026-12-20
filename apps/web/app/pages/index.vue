@@ -12,7 +12,7 @@ definePageMeta({ name: 'home' })
 const siteUrl = useRuntimeConfig().public.siteUrl
 const title = 'NatsDoll — Handmade Polymer Clay Dolls & Gifts'
 const description =
-  'Unique handmade art dolls and personalized gifts sculpted from polymer clay. One-of-a-kind pieces made with love by Natalia.'
+  'Unique handmade art dolls and personalized gifts sculpted from polymer clay. Explore tiny gifts in bottles and custom sculptures by Natallia Pazniak.'
 
 useSeoMeta({
   title,
@@ -31,7 +31,18 @@ useHead({
       type: 'application/ld+json',
       textContent: JSON.stringify({
         '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        name: 'NatsDoll',
+        url: `${siteUrl}/`,
+        publisher: { '@id': `${siteUrl}/#organization` },
+      }),
+    },
+    {
+      type: 'application/ld+json',
+      textContent: JSON.stringify({
+        '@context': 'https://schema.org',
         '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
         name: 'NatsDoll',
         url: `${siteUrl}/`,
         logo: `${siteUrl}/favicon-512.png`,

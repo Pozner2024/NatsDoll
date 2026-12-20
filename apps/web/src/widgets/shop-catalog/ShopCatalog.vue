@@ -2,7 +2,7 @@
   <section class="shop-catalog">
     <header class="shop-catalog__header">
       <h1 class="shop-catalog__title">
-        THE SHOP
+        {{ heading }}
       </h1>
       <nav
         v-if="category"
@@ -19,7 +19,7 @@
           class="shop-catalog__crumb-sep"
           aria-hidden="true"
         >/</span>
-        <span class="shop-catalog__crumb-current">{{ activeCategoryName ?? category }}</span>
+        <span class="shop-catalog__crumb-current">{{ heading }}</span>
       </nav>
     </header>
 
@@ -53,11 +53,15 @@
 
       <EmptyState v-else-if="total === 0" />
 
-      <ProductsGrid
-        v-else
-        :products="products"
-        :dimmed="isLoading && products.length > 0"
-      />
+      <template v-else>
+        <h2 class="visually-hidden">
+          Products
+        </h2>
+        <ProductsGrid
+          :products="products"
+          :dimmed="isLoading && products.length > 0"
+        />
+      </template>
 
       <ShopPagination
         v-if="totalPages > 1"
@@ -77,6 +81,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
+import { categorySeo } from '@/entities/category'
 import { useShopCatalog } from './useShopCatalog'
 import CategoryPills from './components/CategoryPills.vue'
 import SortControl from './components/SortControl.vue'
@@ -96,6 +101,8 @@ const {
   activeCategoryDescription,
   retry,
 } = await useShopCatalog()
+
+const heading = computed(() => categorySeo(category.value, activeCategoryName.value).heading)
 
 const isFirstLoad = computed(() => isLoading.value && products.value.length === 0 && !error.value)
 
@@ -140,7 +147,8 @@ const showSortBar = computed(() => total.value > 0 && !error.value)
     font-family: var(--font-brand);
     font-size: clamp(2.5rem, 6vw, 4.5rem);
     font-weight: 700;
-    line-height: 0.9;
+    line-height: 1.1;
+    text-wrap: balance;
     color: var(--color-text);
     margin-bottom: 0.5rem;
   }

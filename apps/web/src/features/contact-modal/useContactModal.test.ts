@@ -23,6 +23,31 @@ describe('useContactModal', () => {
     expect(store.errorMessage).toBe('')
   })
 
+  it('includes the selected photo only in the matching custom request', async () => {
+    const store = useContactModal()
+    vi.mocked(api.sendContactMessage).mockResolvedValue(undefined)
+    store.requestCustomPiece({ collection: 'Mermaids', position: 4, imageUrl: 'https://example.com/4.webp' })
+    await store.submit(payload)
+    expect(api.sendContactMessage).toHaveBeenCalledWith({
+      ...payload, message: 'Custom order request — Mermaids, photo 4\nhttps://example.com/4.webp\n\nhi',
+    })
+    store.close()
+    store.open()
+    expect(store.galleryRequest).toBeNull()
+    await store.submit(payload)
+    expect(api.sendContactMessage).toHaveBeenLastCalledWith(payload)
+  })
+
+  it('can send a gallery inquiry without selecting a photo', async () => {
+    const store = useContactModal()
+    vi.mocked(api.sendContactMessage).mockResolvedValue(undefined)
+    store.requestCustomPiece()
+    await store.submit(payload)
+    expect(api.sendContactMessage).toHaveBeenCalledWith({
+      ...payload, message: 'Custom order request from the gallery\n\nhi',
+    })
+  })
+
   it('успешный submit → success и автозакрытие по таймеру', async () => {
     vi.mocked(api.sendContactMessage).mockResolvedValue(undefined)
     const store = useContactModal()

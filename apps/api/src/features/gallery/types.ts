@@ -12,6 +12,7 @@ export type HomeGallery = {
 }
 
 export interface GalleryRepository {
+  getFeaturedProducts(ids: string[]): Promise<{ id: string; slug: string }[]>
   getHomePreview(): Promise<GalleryItem[]>
   getHomePool(): Promise<GalleryItem[]>
   getCollectionItems(section: GallerySection): Promise<GalleryItem[]>
@@ -21,6 +22,7 @@ export type Collection = {
   id: string
   name: string
   items: GalleryItem[]
+  featured?: { slug: string; label: string }
 }
 
 export const COLLECTIONS_CONFIG: { section: GallerySection; id: string; name: string }[] = [

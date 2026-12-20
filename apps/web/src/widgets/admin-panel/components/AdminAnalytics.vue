@@ -125,6 +125,12 @@
                 rel="noopener noreferrer"
                 class="admin-analytics__traffic-link"
               >↗ Google Search Console</a>
+              <a
+                href="https://merchants.google.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="admin-analytics__traffic-link"
+              >↗ Google Merchant Center</a>
             </div>
           </div>
         </div>

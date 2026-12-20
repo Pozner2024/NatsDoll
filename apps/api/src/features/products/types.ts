@@ -46,6 +46,8 @@ export type ProductDetail = {
   slug: string
   name: string
   description: string
+  seoTitle?: string | null
+  seoDescription?: string | null
   price: number
   salePrice?: number
   salePercent?: number
@@ -60,6 +62,7 @@ export type ProductDetail = {
 export type GetProduct = (slug: string) => Promise<ProductDetail | null>
 
 export type SitemapProductItem = {
+  images: string[]
   slug: string
   updatedAt: Date
 }

@@ -69,7 +69,10 @@
           @send-link="sendSignInLink"
         />
 
-        <CheckoutForm ref="checkoutFormRef" />
+        <CheckoutForm
+          ref="checkoutFormRef"
+          @focusin.once="trackShopEvent('begin-checkout')"
+        />
       </div>
 
       <aside class="cart-page__summary">
@@ -132,7 +135,7 @@
 <script setup lang="ts">
 import { onMounted, computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { AppButton, formatPrice, calcShipping, fetchShippingSettings, useAuthModal, validateEmail } from '@/shared'
+import { trackShopEvent, AppButton, formatPrice, calcShipping, fetchShippingSettings, useAuthModal, validateEmail } from '@/shared'
 import type { ShippingRates } from '@/shared'
 import { useCartStore } from '@/entities/cart'
 import { useAuthStore } from '@/entities/user'

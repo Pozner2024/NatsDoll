@@ -65,7 +65,7 @@ import { useRoute, RouterLink } from 'vue-router'
 import { useAsyncData, createError, useSeoMeta, useHead, useRuntimeConfig } from 'nuxt/app'
 import { fetchProduct, fetchProducts } from '@/entities/product'
 import { useCartStore } from '@/entities/cart'
-import { useCartPrompt, useToast, metaDescription, productSeoTitle, DEFAULT_OG_IMAGE, fetchShippingSettings } from '@/shared'
+import { breadcrumbScript, useCartPrompt, useToast, metaDescription, productSeoTitle, DEFAULT_OG_IMAGE, fetchShippingSettings } from '@/shared'
 import type { ShippingRates } from '@/shared'
 import ProductGallery from './components/ProductGallery.vue'
 import ProductInfo from './components/ProductInfo.vue'
@@ -125,10 +125,10 @@ const hasError = computed(
 const siteUrl = useRuntimeConfig().public.siteUrl
 const canonicalUrl = computed(() => `${siteUrl}/product/${slug.value}`)
 const seoDescription = computed(() =>
-  product.value ? metaDescription(product.value.description) : '',
+  product.value ? metaDescription(product.value.description, product.value.seoDescription) : '',
 )
 const seoTitle = computed(() =>
-  product.value ? productSeoTitle(product.value.name) : 'NatsDoll',
+  product.value ? productSeoTitle(product.value.name, product.value.seoTitle) : 'NatsDoll',
 )
 
 useSeoMeta({
@@ -146,13 +146,18 @@ useHead(() => ({
   link: [{ rel: 'canonical', href: canonicalUrl.value }],
   script: product.value
     ? [
+        breadcrumbScript([
+          { name: 'The Shop', url: `${siteUrl}/shop` },
+          { name: product.value.category, url: `${siteUrl}/shop/${product.value.categorySlug}` },
+          { name: product.value.name, url: canonicalUrl.value },
+        ]),
         {
           type: 'application/ld+json',
           textContent: JSON.stringify({
             '@context': 'https://schema.org',
             '@type': 'Product',
             name: product.value.name,
-            description: seoDescription.value,
+            description: metaDescription(product.value.description),
             image: product.value.images,
             brand: { '@type': 'Brand', name: 'NatsDoll' },
             offers: {

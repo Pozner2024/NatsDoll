@@ -19,6 +19,10 @@ export function makeGalleryRepository(prisma: PrismaClient) {
   }
 
   return {
+    getFeaturedProducts: (ids: string[]) => prisma.product.findMany({
+      where: { id: { in: ids }, isPublished: true, deletedAt: null, stock: { gt: 0 } },
+      select: { id: true, slug: true },
+    }),
     getHomePreview: () => findItems(GallerySection.HOME_PREVIEW),
     getHomePool: () => findItems(GallerySection.HOME_POOL),
     getCollectionItems: (section: GallerySection) => findItems(section),

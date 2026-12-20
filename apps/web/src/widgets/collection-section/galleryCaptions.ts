@@ -1,0 +1,95 @@
+import { previews } from './galleryPreviews'
+
+// Link descriptions to the asset itself so rearranging photos keeps the right caption.
+const captions = new Map<string, string>([
+  ['mermaids/m1.webp', 'White-haired mermaid in a daffodil teacup beside yellow flowers'],
+  ['mermaids/m2.webp', 'Tiny mermaid with a mint tail and a large pink flower, resting in a palm'],
+  ['mermaids/m3.webp', 'Sleeping white-haired mermaid with a rose-colored tail, held in one hand'],
+  ['mermaids/m4.webp', 'Curly-haired mermaid with a coral tail curled inside a glass globe'],
+  ['mermaids/m5.webp', 'Glittering pink mermaid tail in a corked bottle beside a rose'],
+  ['mermaids/m6.webp', 'A tiny winged dragon perched on a black mermaid tail'],
+  ['mermaids/m7.webp', 'Pink-haired mermaid in a floral teacup with a green tail draped over the rim'],
+  ['mermaids/m8.webp', 'Blonde mermaid with a pink tail in a rose-covered teacup'],
+  ['mermaids/m9.webp', 'Dark-haired mermaid in a little cup held by its handle'],
+  ['mermaids/m10.webp', 'Miniature mermaid with long green braids and a red tail'],
+  ['mermaids/m11.webp', 'Curly-haired mermaid sleeping in a teacup decorated with white flowers'],
+  ['mermaids/m12.webp', 'Green-haired mermaid leaning over the rim of a daffodil teacup'],
+  ['mermaids/m13.webp', 'Golden mermaid asleep among shells in a glass terrarium'],
+  ['mermaids/m14.webp', 'Lavender-haired mermaid curled up on a soft purple blanket'],
+  ['sushi/s1.webp', 'Two tiny wasabi characters relaxing in sushi rolls with salmon towels'],
+  ['sushi/s2.webp', 'Blue-haired sushi mermaid with a salmon and rice tail'],
+  ['sushi/s3.webp', 'Panda sushi figurine held in black chopsticks'],
+  ['sushi/s4.webp', 'Sushi snail with a salmon shell held over a dish of soy sauce'],
+  ['sushi/s5.webp', 'Smiling soy sauce bottle and salmon sushi with a Soy Happy Together message'],
+  ['sushi/s6.webp', 'Salmon hugging a smiling ball of rice'],
+  ['sushi/s7.webp', 'Blonde sushi mermaid sitting on a bamboo mat'],
+  ['sushi/s8.webp', 'Upside-down rabbit sushi figurine held with chopsticks'],
+  ['sushi/s9.webp', 'Sushi character wearing green headphones and holding a piece of salmon'],
+  ['sushi/s10.webp', 'Side view of a headphone-wearing sushi roll on an orange plate'],
+  ['sushi/s11.webp', 'Tiny penguin sushi figure with an orange scarf, shown in a palm'],
+  ['sushi/s12.webp', 'Sleeping sushi mermaid with an orange tail on a green stand'],
+  ['sushi/s13.webp', 'Two rice snails with curled salmon shells beside a dipping dish'],
+  ['sushi/s14.webp', 'Smiling wasabi character in a bowl with chopsticks and a salmon towel'],
+  ['dolls/d1.webp', 'Winged fairy doll in a green dress with long brown curls'],
+  ['dolls/d2.webp', 'Close-up of a blue-haired doll with turquoise bows and a raspberry dress'],
+  ['dolls/d3.webp', 'Tiny winged fairy with brown curls sitting in a hand'],
+  ['dolls/d4.webp', 'Green-haired doll in round glasses and a crocheted green sweater'],
+  ['dolls/d5.webp', 'Little cactus doll with pink flowers and tiny green feet'],
+  ['dolls/d6.webp', 'Red-haired doll in a full brown skirt and white blouse'],
+  ['dolls/d7.webp', 'Blonde fairy doll peeking through white blossoms'],
+  ['dolls/d8.webp', 'Blue-haired doll in a magenta dress with a matching oversized bow'],
+  ['dolls/d9.webp', 'Miniature green thistle character crowned with a pink flower'],
+  ['dolls/d10.webp', 'Red poppy character standing on a leaf by a rainy window'],
+  ['dolls/d11.webp', 'Pink-haired doll in a gray dress and pointed hat'],
+  ['dolls/d12.webp', 'Curly-haired doll in a white rabbit hood holding a small bunny'],
+  ['dolls/d13.webp', 'Doll in a polka-dot dress with a miniature tea set and illustrated boxes'],
+  ['dolls/d14.webp', 'Palm-sized doll with turquoise pigtails and a deep pink skirt'],
+  ['berries/b1.webp', 'Two strawberry characters in green dresses with chocolate swirl hats'],
+  ['berries/b2.webp', 'Handful of tiny sculpted raspberries'],
+  ['berries/b3.webp', 'Tiny red cherry house with a round window and a green stem'],
+  ['berries/b4.webp', 'Cherry doll in a green dress held beside fresh cherries'],
+  ['berries/b5.webp', 'Miniature strawberry in a glass bottle with a You’re Berry Cute tag'],
+  ['berries/b6.webp', 'Two cherry characters sharing a stem and a leaf'],
+  ['berries/b7.webp', 'Raspberry character in a ruffled green dress beside fresh berries'],
+  ['food/f1.webp', 'Pink dessert doll topped with chocolate, cream and a cherry'],
+  ['food/f2.webp', 'Chocolate-colored doll wearing white icing and tiny raspberries'],
+  ['food/f3.webp', 'Tiny garlic character with a tall braid among garlic bulbs'],
+  ['food/f4.webp', 'Chocolate-topped strawberry figure resting in a palm'],
+  ['food/f5.webp', 'Smiling layered cake slice with a raspberry on top'],
+  ['food/f6.webp', 'Red-haired mermaid perched on a watermelon slice'],
+  ['food/f7.webp', 'Three colorful ice cream dolls topped with cream and fruit'],
+  ['food/f8.webp', 'Avocado character holding a wrapped avocado pit'],
+  ['food/f9.webp', 'Purple eggplant figure with miniature vegetables'],
+  ['food/f10.webp', 'Blonde doll with a golden bow in a honeycomb teacup'],
+  ['food/f11.webp', 'Green vegetable character with a yellow flower on its head'],
+  ['food/f12.webp', 'Smiling pink sundae with chocolate sauce and a cherry, held in a hand'],
+  ['food/f13.webp', 'Tiny dark chocolate doll with mint-colored icing'],
+  ['food/f14.webp', 'Smiling root vegetable figurine in dark trousers with green shoots'],
+  ['halloween/h1.webp', 'Orange-haired mermaid in a dark cup among autumn berries'],
+  ['halloween/h2.webp', 'Little witch in a black hat seated among rowan berries'],
+  ['halloween/h3.webp', 'Orange-haired witch with a pointed hat and a tiny cauldron'],
+  ['halloween/h4.webp', 'Blue thistle character nestled in red autumn leaves'],
+  ['halloween/h5.webp', 'Sleeping doll in a black dress with bat wings, lying in a hand'],
+  ['halloween/h6.webp', 'Red-haired doll with two braids surrounded by golden leaves'],
+  ['halloween/h7.webp', 'Miniature pumpkin cottage with a purple witch hat roof'],
+  ['halloween/h8.webp', 'Two little pumpkin figures wrapped as mummies'],
+  ['halloween/h9.webp', 'Witch doll in a tall purple hat and matching tulle skirt'],
+  ['halloween/h10.webp', 'Black-haired doll in a black dress with bat wings'],
+  ['halloween/h11.webp', 'Miniature orange-haired witch beside a cauldron and a red mushroom'],
+  ['halloween/h12.webp', 'Green thistle character with a deep pink flower among fallen leaves'],
+  ['halloween/h13.webp', 'Blue-haired bride doll in a white veil against orange leaves'],
+  ['halloween/h14.webp', 'Pale sleeping doll in a black dress on a bed of autumn leaves'],
+])
+
+function assetKey(url: string) {
+  const prefix = 'https://storage.yandexcloud.net/natsdoll/'
+  return url.startsWith(prefix) ? url.slice(prefix.length).split(/[?#]/)[0] : ''
+}
+
+export function previewSources(url: string) {
+  return previews.get(assetKey(url))
+}
+
+export function galleryCaption(url: string, collection: string, position: number): string {
+  return captions.get(assetKey(url)) ?? `${collection} — photo ${position}`
+}

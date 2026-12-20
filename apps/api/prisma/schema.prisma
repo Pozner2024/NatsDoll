@@ -99,6 +99,8 @@ model Product {
   name           String
   slug           String    @unique
   description    String
+  seoTitle       String?
+  seoDescription String?
   price          Decimal   @db.Decimal(10, 2)
   images         String[]
   messageOptions String[]  @default([])

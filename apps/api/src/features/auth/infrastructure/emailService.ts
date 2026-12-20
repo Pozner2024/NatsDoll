@@ -120,14 +120,20 @@ export function makeEmailService(): EmailService {
       })
     },
     async sendContactNotification(adminEmail, fromName, fromEmail, message) {
+      const body = escapeHtml(message).replace(
+        /^(https:\/\/storage\.yandexcloud\.net\/natsdoll\/[a-z0-9_-]+\/[a-z0-9_-]+\.webp)$/im,
+        '<a href="$1">View selected photo</a>',
+      )
       await send({
         from: 'noreply@natsdoll.com',
         to: adminEmail,
+        replyTo: fromEmail,
         subject: `New contact form submission from ${sanitizeSubjectPart(fromName)} — NatsDoll`,
         html: `
           <p><strong>${escapeHtml(fromName)}</strong> (${escapeHtml(fromEmail)}) submitted the contact form:</p>
-          <p>${escapeHtml(message)}</p>
+          <p style="white-space:pre-wrap">${body}</p>
         `,
+        text: `${fromName} (${fromEmail}) submitted the contact form:\n\n${message}`,
       })
     },
     async sendPaymentCaptureAlert(adminEmail, orderNumber, captureId, reason) {

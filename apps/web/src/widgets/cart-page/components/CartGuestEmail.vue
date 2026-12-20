@@ -14,6 +14,7 @@
       id="guest-email"
       :value="modelValue"
       type="email"
+      required
       autocomplete="email"
       class="cart-page__guest-email-input"
       placeholder="your@email.com"

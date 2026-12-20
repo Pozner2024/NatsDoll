@@ -17,8 +17,8 @@ describe('listProductsForSitemap', () => {
   it('delegates to repository', async () => {
     const repo = makeRepo()
     const fake = [
-      { slug: 'aurora-doll', updatedAt: new Date('2026-06-01T10:00:00Z') },
-      { slug: 'cat-figurine', updatedAt: new Date('2026-05-20T08:00:00Z') },
+      { slug: 'aurora-doll', images: [], updatedAt: new Date('2026-06-01T10:00:00Z') },
+      { slug: 'cat-figurine', images: [], updatedAt: new Date('2026-05-20T08:00:00Z') },
     ]
     vi.mocked(repo.findAllForSitemap).mockResolvedValue(fake)
 

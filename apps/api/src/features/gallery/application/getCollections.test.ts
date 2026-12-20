@@ -12,6 +12,7 @@ function makeRepo(): GalleryRepository {
   return {
     getHomePreview: vi.fn(),
     getHomePool: vi.fn(),
+    getFeaturedProducts: vi.fn().mockResolvedValue([]),
     getCollectionItems: vi.fn().mockResolvedValue(mockItems),
   }
 }
@@ -33,6 +34,14 @@ describe('getCollections', () => {
       id: 'collection-6',
       name: 'Halloween',
     })
+  })
+
+  it('uses the current slug and omits unavailable picks', async () => {
+    const repo = makeRepo()
+    vi.mocked(repo.getFeaturedProducts).mockImplementation(async (ids) => [{ id: ids[0], slug: 'mermaid' }])
+    const result = await makeGetCollections(repo)()
+    expect(result[0].featured?.slug).toBe('mermaid')
+    expect(result[1].featured).toBeUndefined()
   })
 
   it('запрашивает каждую секцию параллельно', async () => {

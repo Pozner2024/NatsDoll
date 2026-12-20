@@ -28,6 +28,8 @@ export type AdminProductInput = {
   name: string
   slug: string
   description: string
+  seoTitle?: string | null
+  seoDescription?: string | null
   price: number
   stock: number
   categoryId: string

@@ -7,8 +7,8 @@ import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSeoMeta, useHead, useRuntimeConfig } from 'nuxt/app'
 import ShopPage from '@/pages/ShopPage.vue'
-import { useCategoryStore } from '@/entities/category'
-import { DEFAULT_OG_IMAGE } from '@/shared'
+import { categorySeo, useCategoryStore } from '@/entities/category'
+import { breadcrumbScript, DEFAULT_OG_IMAGE } from '@/shared'
 
 definePageMeta({ name: 'shop' })
 
@@ -16,19 +16,14 @@ const siteUrl = useRuntimeConfig().public.siteUrl
 const route = useRoute()
 const categoryStore = useCategoryStore()
 
-const categoryName = computed(() => {
-  const slug = route.params.category
-  if (typeof slug !== 'string' || slug.length === 0) return null
-  return categoryStore.categories.find((c) => c.slug === slug)?.name ?? null
-})
+const slug = computed(() => typeof route.params.category === 'string' ? route.params.category : undefined)
+const copy = computed(() => categorySeo(
+  slug.value, categoryStore.categories.find((c) => c.slug === slug.value)?.name,
+))
 const title = computed(() =>
-  categoryName.value ? `${categoryName.value} — NatsDoll` : 'The Shop — NatsDoll',
+  `${copy.value.title}${page.value ? ' – Page ' + page.value : ''} — NatsDoll`,
 )
-const description = computed(() =>
-  categoryName.value
-    ? `Handmade polymer clay ${categoryName.value.toLowerCase()} by NatsDoll. Every piece is sculpted and painted by hand.`
-    : 'Browse handmade polymer clay dolls, birthday gifts, Christmas ornaments and personalized keepsakes. Worldwide shipping.',
-)
+const description = computed(() => copy.value.description)
 const page = computed(() => {
   const value = Number(route.query.page)
   return Number.isInteger(value) && value > 1 ? value : null
@@ -47,5 +42,11 @@ useSeoMeta({
   ogType: 'website',
   twitterCard: 'summary_large_image',
 })
-useHead(() => ({ link: [{ rel: 'canonical', href: canonical.value }] }))
+useHead(() => ({
+  link: [{ rel: 'canonical', href: canonical.value }],
+  script: slug.value ? [breadcrumbScript([
+    { name: 'The Shop', url: `${siteUrl}/shop` },
+    { name: copy.value.heading, url: `${siteUrl}/shop/${slug.value}` },
+  ])] : [],
+}))
 </script>

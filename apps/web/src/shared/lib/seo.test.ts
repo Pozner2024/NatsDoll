@@ -8,6 +8,13 @@ describe('metaDescription', () => {
     )
   })
 
+  it('preserves custom descriptions and falls back when cleared', () => {
+    const custom = 'Handmade gift. '.repeat(12).trim()
+    expect(metaDescription('Original', custom)).toBe(custom)
+    expect(metaDescription('<p>Original</p>', '  ')).toBe('Original')
+    expect(metaDescription('<p>Original</p>', null)).toBe('Original')
+  })
+
   it('returns short text as is', () => {
     expect(metaDescription('A handmade cat')).toBe('A handmade cat')
   })
@@ -30,21 +37,16 @@ describe('productSeoTitle', () => {
     expect(productSeoTitle('Four Leaf Clover Gift')).toBe('Four Leaf Clover Gift — NatsDoll')
   })
 
-  it('длинное имя обрезает по границе слова, бренд в конце', () => {
-    const long =
-      "Four Leaf Clover Good luck Gift Lucky Gift Clover for Luck Unique Clover with Four Leafs Personalized Irish gift St Patrick's Day Gift"
-    const result = productSeoTitle(long)
-    expect(result.endsWith(' — NatsDoll')).toBe(true)
-    expect(result.length).toBeLessThanOrEqual(65)
-    const namePart = result.slice(0, -' — NatsDoll'.length)
-    expect(long.startsWith(namePart)).toBe(true)
-    expect(long[namePart.length]).toBe(' ')
+  it('keeps the complete product name when no override is set', () => {
+    const name = 'Mermaid Magic in a Bottle! Make a Splash with our Mermaid Tail in a Bottle!'
+    expect(productSeoTitle(name, null)).toBe(name + ' — NatsDoll')
+    expect(productSeoTitle(name, '   ')).toBe(name + ' — NatsDoll')
   })
 
-  it('убирает висячую запятую/дефис на месте обрезки', () => {
-    const long = `Cute Cat Figurine, Polymer Clay Miniature, ${'x'.repeat(60)}`
-    const result = productSeoTitle(long.slice(0, 43) + long.slice(43))
-    expect(result).not.toMatch(/[,\-–—] — NatsDoll$/)
+  it('uses the entire custom title without adding another brand suffix', () => {
+    const title = 'Personalized Mermaid Tail in a Bottle – Birthday Gift — NatsDoll'
+    expect(productSeoTitle('Mermaid', title)).toBe(title)
+    expect(productSeoTitle('Mermaid', '  A tiny gift  ')).toBe('A tiny gift')
   })
 
   it('схлопывает лишние пробелы', () => {

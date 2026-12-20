@@ -1,3 +1,4 @@
+import { trackShopEvent } from '@/shared'
 import { defineStore } from 'pinia'
 import { computed, ref, readonly } from 'vue'
 import type { Cart, CartItem } from './types'
@@ -170,12 +171,14 @@ export const useCartStore = defineStore('cart', () => {
       })
       guestItemsRef.value = updated
       saveGuestItems(updated)
+      trackShopEvent('add-to-cart')
       loaded = true
       return
     }
     cart.value = await enqueue(() =>
       addCartItem({ productId: input.productId, quantity: input.quantity, message: input.message }),
     )
+    trackShopEvent('add-to-cart')
     loaded = true
   }
 

@@ -11,6 +11,7 @@ const CollectionSchema = z.object({
   id: z.string(),
   name: z.string(),
   items: z.array(CollectionItemSchema),
+  featured: z.object({ slug: z.string(), label: z.string() }).optional(),
 })
 
 const CollectionsSchema = z.array(CollectionSchema)

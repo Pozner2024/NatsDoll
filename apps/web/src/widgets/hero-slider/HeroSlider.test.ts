@@ -33,13 +33,13 @@ describe('HeroSlider', () => {
 
   it('показывает текст и кнопку', () => {
     const wrapper = mountSlider()
-    expect(wrapper.find('.hero-slider__text').text()).toBe('Find a unique gift here')
+    expect(wrapper.find('.hero-slider__text').text()).toBe('Handmade Miniature Gifts & Art Dolls')
     expect(wrapper.find('.app-button').text()).toBe('Explore')
   })
 
   it('главный текст hero — заголовок h1 (единственный h1 главной)', () => {
     const wrapper = mountSlider()
-    expect(wrapper.find('h1.hero-slider__text').text()).toBe('Find a unique gift here')
+    expect(wrapper.find('h1.hero-slider__text').text()).toBe('Handmade Miniature Gifts & Art Dolls')
   })
 
   it('активный слайд по умолчанию — первый', () => {

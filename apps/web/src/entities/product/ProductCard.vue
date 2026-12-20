@@ -132,6 +132,7 @@ async function onAdd() {
 @use '@/assets/styles/breakpoints.module' as *;
 
 .product-card {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   transition: transform 0.3s ease;

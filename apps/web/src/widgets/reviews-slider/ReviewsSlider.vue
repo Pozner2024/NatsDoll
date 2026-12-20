@@ -8,7 +8,7 @@
   >
     <h2 class="reviews-slider__title">
       <span class="reviews-slider__title-sub">the reviews</span>
-      <span class="reviews-slider__title-brand">Watch Collectors Say</span>
+      <span class="reviews-slider__title-brand">What Collectors Say</span>
     </h2>
 
     <div

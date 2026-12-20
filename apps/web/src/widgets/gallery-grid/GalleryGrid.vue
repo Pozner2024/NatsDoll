@@ -30,6 +30,7 @@
         <img
           v-if="poolCells[i]"
           :src="poolCells[i]!.imageUrl"
+          alt=""
           aria-hidden="true"
           class="gallery-grid__img gallery-grid__img--top"
           :class="{ 'gallery-grid__img--hidden': !flipped[i] }"
