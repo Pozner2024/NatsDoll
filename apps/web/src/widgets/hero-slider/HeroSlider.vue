@@ -194,6 +194,7 @@ const { currentIndex, next, prev, goTo, pointerPause, pointerResume, focusPause,
 
   &__categories {
     position: absolute;
+    isolation: isolate;
     inset-inline: 1rem;
     bottom: 3.25rem;
     display: flex;
@@ -202,9 +203,24 @@ const { currentIndex, next, prev, goTo, pointerPause, pointerResume, focusPause,
     gap: 0.4rem 1rem;
     z-index: var(--z-slider-controls);
 
+    &::before {
+      position: absolute;
+      inset: -2rem -1rem -1.5rem;
+      z-index: -1;
+      background: linear-gradient(
+        to bottom,
+        rgb(0 0 0 / 0) 0%,
+        rgb(0 0 0 / 0.3) 34%,
+        rgb(0 0 0 / 0.72) 100%
+      );
+      content: '';
+      pointer-events: none;
+    }
+
     a {
       color: var(--color-white);
       font-size: clamp(0.7rem, 1.15vw, 0.95rem);
+      font-weight: 600;
       text-decoration: none;
       text-shadow: 0 1px 5px rgb(0 0 0 / 0.85);
       white-space: nowrap;
