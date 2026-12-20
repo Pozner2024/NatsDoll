@@ -205,7 +205,7 @@ const { currentIndex, next, prev, goTo, pointerPause, pointerResume, focusPause,
 
     &::before {
       position: absolute;
-      inset: -2rem -1rem -1.5rem;
+      inset: -2rem -1rem -3.25rem;
       z-index: -1;
       background: linear-gradient(
         to bottom,
