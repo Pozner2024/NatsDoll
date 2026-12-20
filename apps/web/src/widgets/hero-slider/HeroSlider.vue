@@ -36,6 +36,19 @@
       </div>
     </div>
 
+    <nav
+      class="hero-slider__categories"
+      aria-label="Featured collections"
+    >
+      <RouterLink
+        v-for="item in featured"
+        :key="item.slug"
+        :to="`/shop/${item.slug}`"
+      >
+        {{ item.label }}
+      </RouterLink>
+    </nav>
+
     <button
       class="hero-slider__arrow hero-slider__arrow--prev"
       aria-label="Previous slide"
@@ -66,6 +79,7 @@
 </template>
 
 <script setup lang="ts">
+import { RouterLink } from 'vue-router'
 import { useSlider, AppButton } from '@/shared'
 import slide1 from '@/assets/slides/slide1.webp'
 import slide2 from '@/assets/slides/slide2.webp'
@@ -73,6 +87,14 @@ import slide3 from '@/assets/slides/slide3.webp'
 import slide4 from '@/assets/slides/slide4.webp'
 
 const AUTOPLAY_INTERVAL_MS = 4000
+const featured = [
+  { slug: 'mini-bottle-gifts', label: 'Gifts in Mini Bottles' },
+  { slug: 'art-dolls', label: 'Art Dolls' },
+  { slug: 'valentines-day-gifts', label: 'Valentine’s Day Gifts' },
+  { slug: 'cake-toppers', label: 'Wedding Cake Toppers' },
+  { slug: 'party-favors-bulk', label: 'Party Favors' },
+  { slug: 'dollhouse-miniature', label: 'Dollhouse Miniatures' },
+]
 
 const slides = [
   { id: 1, image: slide1 },
@@ -168,6 +190,35 @@ const { currentIndex, next, prev, goTo, pointerPause, pointerResume, focusPause,
   &__cta {
     margin-top: calc($overlay-vertical-nudge / -2);
     --color-text: var(--color-white);
+  }
+
+  &__categories {
+    position: absolute;
+    inset-inline: 1rem;
+    bottom: 3.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1rem;
+    z-index: var(--z-slider-controls);
+
+    a {
+      color: var(--color-white);
+      font-size: clamp(0.7rem, 1.15vw, 0.95rem);
+      text-decoration: none;
+      text-shadow: 0 1px 5px rgb(0 0 0 / 0.85);
+      white-space: nowrap;
+      transition: opacity 0.2s ease;
+
+      &:hover,
+      &:focus-visible {
+        opacity: 0.75;
+      }
+    }
+
+    @media (max-height: 480px) {
+      display: none;
+    }
   }
 
   &__text {
