@@ -205,13 +205,19 @@ const columns = [FAQ_ITEMS.slice(0, half), FAQ_ITEMS.slice(half)]
   }
 
   &__answer-text {
+    min-height: 0;
     overflow: hidden;
     font-family: var(--font-display);
     font-size: var(--fs-base);
     line-height: 1.7;
     color: var(--color-text-muted);
-    padding-bottom: 1.1rem;
+    padding-bottom: 0;
     margin: 0;
+    transition: padding-bottom 0.3s ease;
+  }
+
+  &__item--open &__answer-text {
+    padding-bottom: 1.1rem;
   }
 }
 </style>
